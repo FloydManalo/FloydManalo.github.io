@@ -1,0 +1,313 @@
+/* Phones and tablets only. Nothing here changes the desktop layout (1025px and wider).
+   Rules of thumb: tap targets are 44px, body text is 16px, the smallest text is 12px. */
+@media (max-width: 1024px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid #7aa8ff;
+    outline-offset: 2px;
+  }
+
+  /* menu drawer */
+  #menu {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+  body aside {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+  }
+  body aside nav .grp a,
+  body aside a.chat {
+    min-height: 44px;
+    font-size: 16px;
+    align-items: center;
+  }
+  body aside nav a.cpill {
+    height: 44px;
+    margin-top: 4px;
+  }
+  body aside nav .cnt {
+    font-size: 13px;
+  }
+  body aside .slabel {
+    font-size: 12.5px;
+  }
+  body aside #sideoff {
+    width: 44px;
+    height: 44px;
+    top: 5px;
+    right: 6px;
+  }
+  body aside #again {
+    height: 44px;
+  }
+  body aside #again,
+  body aside .editbtn {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    margin: 4px 0;
+  }
+  body aside .themes {
+    gap: 8px;
+    margin: 8px 0 4px;
+  }
+  body aside .themes button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body aside .themes #askbtn {
+    font-size: 15px;
+  }
+
+  /* page titles leave room for the menu button */
+  body:not([data-page="home"]) main > section.snip > .sh:first-of-type {
+    padding-right: 60px;
+  }
+  body:not([data-page="home"]) main section.snip .sh h2 {
+    font-size: 28px !important;
+    line-height: 1.2;
+  }
+  body[data-page="home"] main section.snip .sh h2 {
+    font-size: 22px;
+  }
+
+  /* small links and buttons become easy to tap */
+  main .sh a,
+  main .homeback {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  main .note a,
+  main .kform a[href^="mailto"] {
+    display: inline-block;
+    padding: 13px 0;
+    margin: -13px 0;
+  }
+  main .ccap > button:not(.pinfo) {
+    width: 44px;
+    height: 44px;
+  }
+  body #blog .vtoggle button {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  main .asoc a {
+    width: 44px;
+    height: 44px;
+  }
+  main .atabs button,
+  main .achips button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  main .aask input {
+    height: 44px;
+    font-size: 16px;
+  }
+  main .aask button {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  #home .glinks a {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 9px 20px;
+    display: inline-flex;
+    align-items: center;
+  }
+  #chatbox button,
+  #chatbox summary,
+  #nameask button,
+  #ask button,
+  #askbox button,
+  #guide button {
+    min-height: 44px;
+  }
+  #askbox button:not([hidden]),
+  #guide button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+  }
+  #askbox input {
+    font-size: 16px;
+  }
+  #chatbox header button {
+    min-width: 44px;
+  }
+  #chatbox #nameask div button {
+    display: inline-flex;
+    align-items: center;
+  }
+  main .kform button,
+  main .kform input,
+  main .kform select {
+    min-height: 46px;
+    font-size: 16px;
+  }
+  main .kform textarea {
+    font-size: 16px;
+  }
+
+  /* the intro quote stays inside the screen */
+  #home #gintro {
+    left: 0 !important;
+    right: auto !important;
+    width: 100vw !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 28px !important;
+    box-sizing: border-box;
+  }
+  #home #gintro p {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  /* nothing smaller than 12px */
+  #gintro,
+  #gintro small,
+  main .kfields label,
+  main #organizations h4,
+  main .kcard small,
+  main footer small {
+    font-size: 12px;
+  }
+  main .kcard,
+  main .kcard * {
+    overflow-wrap: break-word;
+  }
+  main #blog h3 time {
+    white-space: nowrap;
+  }
+
+  /* the robot sits at the right edge, so its bubble opens to the left */
+  #pal span {
+    left: auto;
+    right: 58px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* text sizes for a small screen */
+  body #about .acenter h2 {
+    font-size: 46px;
+    line-height: 1.02;
+  }
+  body #about .acenter p,
+  body .amore p,
+  body .amore li {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  body .amore h3 {
+    font-size: 22px;
+  }
+  #home .intro {
+    font-size: 16px;
+  }
+  main .kcard p,
+  main .kcard small {
+    line-height: 1.45;
+  }
+  /* tabs share the row evenly and never wrap */
+  main .atabs {
+    display: flex;
+    gap: 4px;
+  }
+  main .atabs button {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  /* experience: logo, then name over role, then the plus sign */
+  main .xhead {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0, 1fr) 28px;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+    min-height: 60px;
+  }
+  main .xhead .xlogo {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 34px;
+    height: 34px;
+    align-self: start;
+  }
+  main .xhead b {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+  }
+  main .xhead > span:not(.xlogo) {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 14px;
+  }
+  main .xhead > span:not(.xlogo)::before {
+    content: none;
+  }
+  main .xhead .xsign {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    margin: 0;
+  }
+  main .kform button[type="submit"],
+  main .kform .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* very narrow phones */
+@media (max-width: 374px) {
+  main .atabs {
+    gap: 0;
+  }
+  main .atabs button {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 350px) {
+  .kgrid {
+    grid-template-columns: 1fr !important;
+  }
+  #home .glinks a {
+    padding-inline: 15px;
+  }
+}
+
+/* touch screens have no hover, so tapped items must not stay tilted or shifted */
+@media (hover: none) {
+  aside a:hover,
+  aside a:hover svg,
+  .sidecta:hover {
+    transform: none !important;
+  }
+}
