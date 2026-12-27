@@ -65,7 +65,7 @@ window.SAVED = {
         at: 1797851539484,
         date: 'Jan 2027',
         image: 'assets/seed/exp-undp.png',
-        place: 'Turkey',
+        place: 'Istanbul, Turkey',
         sec: 'experience',
         text: 'Applied to support the **Guinea Environmental Digital Hub (GEDH)** in building a validated forest-monitoring dataset for **SDGs 13 and 15**. Application in progress. If selected, I will interpret very high-resolution **Maxar satellite imagery** (2021 vs. 2025), classify land cover, track deforestation and land-use change, and flag image anomalies.',
         title: 'UN Online Volunteer Applicant — Satellite Image Interpreter',

@@ -33,9 +33,9 @@ const SITE = {
       name: 'LAMBING',
       group: 'School projects',
       tag: 'Web app',
-      status: '',
+      status: 'Beta',
       short: 'A student-friendly web app that explains how real medical AI works',
-      text: 'LAMBING (Learning AI for Medical Benefits, Innovation, and Nurturing Guidance) explains 10 real healthcare AI tools in plain language. It shows AI as a second pair of eyes, while doctors always make the final call.\n\nIt\u2019s our CC 100 final project. I handled the front end: I picked the theme and overall look, and made sure the animations and scrolling run smoothly.',
+      text: 'A student-friendly web app that explains how real medical AI works',
       body: [
         '**Learning AI for Medical Benefits, Innovation, and Nurturing Guidance**',
         '',
@@ -81,9 +81,9 @@ const SITE = {
       name: 'VogGuard PH',
       group: 'Personal projects',
       tag: 'Python \u00b7 GIS',
-      status: '',
+      status: 'Soon',
       short: 'A vog early-warning concept for farmers near Taal Volcano',
-      text: 'VogGuard PH explores how farmers near Taal Volcano could get local alerts about volcanic smog, or vog. The idea is to combine gas readings, wind, barangay maps and satellite data into simple green, yellow or red warnings sent by SMS.\n\nI started it during the PhilSA Space Business Innovation Camp 2026. It\u2019s an early prototype: it maps the area, but it doesn\u2019t forecast vog or send alerts yet.',
+      text: 'A vog early-warning concept for farmers near Taal Volcano',
       body: [
         'An early-warning system concept exploring how farmers can receive localized alerts about volcanic smog (vog) from Taal Volcano, helping them prepare for potential agricultural impacts.',
         '',

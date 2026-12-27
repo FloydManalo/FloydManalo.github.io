@@ -324,6 +324,20 @@
     --text: 15px;
     padding-top: calc(var(--bar) + 12px) !important;
   }
+  /* after the intro, the first screen is only as tall as its content, so Blog follows right below the tools row.
+     During the intro it keeps its full height, because the loading Earth needs the space */
+  body:not(.gwait) #home.ghome {
+    min-height: 0;
+  }
+  /* the sections below wait for the scan line to finish, then fade in, so your name always comes first */
+  body[data-page="home"] main > :not(#home) {
+    transition: opacity 0.7s;
+  }
+  body.gwait main > :not(#home),
+  body.gscanning main > :not(#home) {
+    opacity: 0;
+    transition: none;
+  }
   main > section {
     scroll-margin-top: 120px !important;
   }
