@@ -21,6 +21,7 @@
       document.documentElement.dataset.theme = "dark";
       (function () {
         var r = document.documentElement;
+        r.classList.add("skon");
         window.skelAt =
           performance.now(); /* when the quote first shows; the intro uses it to give enough reading time */
         if (
@@ -57,6 +58,17 @@
         transition: opacity 0.6s;
         animation: skgone 0s 20s forwards;
       }
+      /* stars behind the quote, and the blue cursor above everything while this screen is up */
+      #skstars {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .skon #dot,
+      .skon #ring {
+        z-index: 101 !important;
+      }
       #skel.done {
         opacity: 0;
         pointer-events: none;
@@ -66,6 +78,7 @@
         margin: 0;
       }
       .skin {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -181,6 +194,34 @@
       }
     </style>
     <div id="skel" aria-hidden="true">
+      <canvas id="skstars"></canvas>
+      <script>
+        /* a still picture of the night sky; the twinkling stars in js/21-starfield.js fade in over it */
+        (function () {
+          var cv = document.getElementById("skstars"),
+            c = cv.getContext("2d"),
+            k = Math.min(2, devicePixelRatio || 1),
+            W = innerWidth,
+            H = innerHeight;
+          if (!c || !document.documentElement.classList.contains("skhome")) return;
+          cv.width = W * k;
+          cv.height = H * k;
+          c.scale(k, k);
+          for (var i = Math.round((W * H) / 2600); i--; ) {
+            c.globalAlpha = Math.random() * 0.45 + 0.2;
+            c.fillStyle = Math.random() < 0.3 ? "#cfe0ff" : "#fffffc";
+            c.beginPath();
+            c.arc(
+              Math.random() * W,
+              Math.random() * H,
+              Math.random() < 0.06 ? 1.5 : Math.random() * 0.8 + 0.3,
+              0,
+              7,
+            );
+            c.fill();
+          }
+        })();
+      </script>
       <div class="skin">
         <img
           alt=""
@@ -208,8 +249,8 @@
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/styles.css" />
-    <script src="js/01-config.js"></script>
+    <link rel="stylesheet" href="css/styles.css?v=2" />
+    <script src="js/01-config.js?v=2"></script>
     <!-- hide the sidebar and page from the first paint, until the intro takes over -->
     <style>
       .preintro aside,
@@ -715,57 +756,61 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="js/supabase-config.js"></script>
-    <script src="js/supabase-shim.js"></script>
-    <script src="js/29-saved-content.js"></script>
-    <script src="js/02-pages-and-layout.js"></script>
+    <script src="js/supabase-config.js?v=2"></script>
+    <script src="js/supabase-shim.js?v=2"></script>
+    <script src="js/29-saved-content.js?v=2"></script>
+    <script src="js/02-pages-and-layout.js?v=2"></script>
     <div id="pal" aria-hidden="true"><i></i><i></i><span></span></div>
-    <script src="js/03-cursor-buddy.js"></script>
-    <script src="js/04-sidebar-mini-robots.js"></script>
-    <script src="js/33-reactions.js"></script>
-    <script src="js/05-sidebar-nav-and-chat.js"></script>
-    <script src="js/06-buddy-bubble-flip.js"></script>
-    <script src="js/07-guided-tour.js"></script>
-    <script src="js/08-certificate-effect-legacy.js"></script>
-    <script src="js/09-chat-panel.js"></script>
-    <script src="js/10-titles-links-chat-rules.js"></script>
-    <script src="js/11-owner-edit-blog-comments.js"></script>
-    <script src="js/12-resources-and-research.js"></script>
-    <script src="js/13-organizations-recommendations.js"></script>
-    <script src="js/14-certifications.js"></script>
-    <script src="js/15-projects.js"></script>
-    <script src="js/16-smooth-scroll.js"></script>
-    <script src="js/17-github-activity.js"></script>
-    <script src="js/18-sounds.js"></script>
-    <script src="js/19-sidebar-extras.js"></script>
-    <script src="js/20-experience.js"></script>
-    <script src="js/21-starfield.js"></script>
-    <script src="js/22-about-orbit.js"></script>
-    <script src="js/23-about-more.js"></script>
-    <script src="js/24-contact.js"></script>
-    <script src="js/25-about-footer.js"></script>
-    <script src="js/26-home-globe.js"></script>
-    <script src="js/27-page-transition.js"></script>
-    <script src="js/28-ask.js"></script>
-    <script src="js/30-visitor-pass.js"></script>
-    <script src="js/31-site-settings.js"></script>
-    <script src="js/32-secret-door.js"></script>
+    <script src="js/03-cursor-buddy.js?v=2"></script>
+    <script src="js/04-sidebar-mini-robots.js?v=2"></script>
+    <script src="js/33-reactions.js?v=2"></script>
+    <script src="js/05-sidebar-nav-and-chat.js?v=2"></script>
+    <script src="js/06-buddy-bubble-flip.js?v=2"></script>
+    <script src="js/07-guided-tour.js?v=2"></script>
+    <script src="js/08-certificate-effect-legacy.js?v=2"></script>
+    <script src="js/09-chat-panel.js?v=2"></script>
+    <script src="js/10-titles-links-chat-rules.js?v=2"></script>
+    <script src="js/11-owner-edit-blog-comments.js?v=2"></script>
+    <script src="js/12-resources-and-research.js?v=2"></script>
+    <script src="js/13-organizations-recommendations.js?v=2"></script>
+    <script src="js/14-certifications.js?v=2"></script>
+    <script src="js/15-projects.js?v=2"></script>
+    <script src="js/16-smooth-scroll.js?v=2"></script>
+    <script src="js/17-github-activity.js?v=2"></script>
+    <script src="js/18-sounds.js?v=2"></script>
+    <script src="js/19-sidebar-extras.js?v=2"></script>
+    <script src="js/20-experience.js?v=2"></script>
+    <script src="js/21-starfield.js?v=2"></script>
+    <script src="js/22-about-orbit.js?v=2"></script>
+    <script src="js/23-about-more.js?v=2"></script>
+    <script src="js/24-contact.js?v=2"></script>
+    <script src="js/25-about-footer.js?v=2"></script>
+    <script src="js/26-home-globe.js?v=2"></script>
+    <script src="js/27-page-transition.js?v=2"></script>
+    <script src="js/28-ask.js?v=2"></script>
+    <script src="js/30-visitor-pass.js?v=2"></script>
+    <script src="js/31-site-settings.js?v=2"></script>
+    <script src="js/32-secret-door.js?v=2"></script>
     <script>
       (function () {
-        /* on Home the intro calls this once its own Earth is drawn; other pages call it right away */
+        /* on Home, give the real intro a moment to draw the same picture, then fade; other pages fade right away */
         var s = document.getElementById("skel");
         window.skelDone = function () {
           if (!s || s.className) return;
           s.className = "done";
+          document.documentElement.classList.remove("skon");
           setTimeout(function () {
             s.remove();
           }, 650);
         };
         if (!document.body.classList.contains("gwait")) skelDone();
-        else setTimeout(skelDone, 8000); /* safety net */
+        else
+          requestAnimationFrame(function () {
+            setTimeout(skelDone, 650);
+          });
       })();
     </script>
     <!-- phone and tablet styles: loaded last so they win over the other styles -->
-    <link rel="stylesheet" href="css/mobile.css" />
+    <link rel="stylesheet" href="css/mobile.css?v=2" />
   </body>
 </html>

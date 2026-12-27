@@ -637,8 +637,6 @@
           'beforeend',
           '<div style="height:44px;margin-top:24px"></div>',
         );
-      /* the loading screen shows the same picture, so fade it out once this one is drawn */
-      setTimeout(() => window.skelDone && skelDone(), 550);
     }
     if (!ready) start = Math.max(start, time - HOLD); /* keep holding while files load */
     if (!from || from.key !== built) {
