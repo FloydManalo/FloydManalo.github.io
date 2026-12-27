@@ -395,6 +395,7 @@
     ]);
   /* intro: the canvas starts small at screen centre, waits, then grows into place */
   const HOLD = 2800,
+    READ = 6000 /* time to read the quote and turn the sound on, counted from the first paint */,
     GROW = 1800;
   let start = 0,
     from = null,
@@ -622,10 +623,22 @@
       finish();
       return;
     }
-    if (!from) start = time;
+    if (!from) start = Math.max(time + 1500, (window.skelAt || 0) + READ) - HOLD;
     if (!heard) {
       heard = 1;
       window.introSound && introSound('load');
+      /* sound was already allowed: keep the button's space, so the Earth stays where the loading screen drew it */
+      if (
+        window.introSound &&
+        !document.getElementById('gtap') &&
+        localStorage.getItem('sound') !== 'off'
+      )
+        load.parentNode.insertAdjacentHTML(
+          'beforeend',
+          '<div style="height:44px;margin-top:24px"></div>',
+        );
+      /* the loading screen shows the same picture, so fade it out once this one is drawn */
+      setTimeout(() => window.skelDone && skelDone(), 550);
     }
     if (!ready) start = Math.max(start, time - HOLD); /* keep holding while files load */
     if (!from || from.key !== built) {
