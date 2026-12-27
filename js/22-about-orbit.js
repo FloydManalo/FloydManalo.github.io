@@ -44,15 +44,19 @@
   function draw() {
     const W = sec.clientWidth;
     if (!W) return;
-    const k = Math.max(0.42, Math.min(1, W / 1270)),
+    const small = innerWidth <= 1024,
+      phone = innerWidth <= 640,
       th = mid.offsetHeight,
-      small = innerWidth <= 1024,
-      ry = Math.max(205 * k, th * 0.24 + 90 * k),
-      cy = small
-        ? mid.offsetTop + th + 178 * k + 14 - ry
-        : mid.offsetTop +
-          th * 0.76 /* phones and tablets: the front photo stays below the button */,
-      rx = Math.min(545 * k, W / 2 - 85 * k),
+      /* phones: the ring is wider than the screen, so the side photos run off both edges. That keeps it wide, not long */
+      wide = Math.max(W * 0.575, 200),
+      /* photo size. On phones, neighbours at the front just touch: 0.407 is the sideways step between two photos */
+      k = phone ? (wide * 0.407) / 216 : Math.max(0.42, Math.min(1, W / 1270)),
+      /* phones and tablets: the back photos pass behind the title, and the front photo stays below the button */
+      back = mid.offsetTop + 34,
+      front = mid.offsetTop + th + 178 * k + 14,
+      ry = small ? (front - back) / 2 : Math.max(205 * k, th * 0.24 + 90 * k),
+      cy = small ? (front + back) / 2 : mid.offsetTop + th * 0.76,
+      rx = phone ? wide : small ? W / 2 - 58 * k : Math.min(545 * k, W / 2 - 85 * k),
       h = Math.round(cy + ry + 170 * k) + 'px';
     if (sec.style.height !== h) sec.style.height = h;
     cards.forEach((f, i) => {
@@ -66,17 +70,16 @@
         'px) translate(-50%,-50%) scale(' +
         k * (0.78 + 0.22 * d) +
         ')';
-      f.style.opacity =
-        d < 0
-          ? Math.max(0.22, 1 + d * 0.85)
-          : 1; /* black and white everywhere except at the front */
+      const see =
+        d < 0 ? Math.max(phone ? 0.32 : 0.22, 1 + d * (phone ? 1.1 : small ? 1.5 : 0.85)) : 1;
+      f.style.opacity = see; /* black and white everywhere except at the front */
       const gray = Math.round(Math.max(0, Math.min(1, (0.978 - d) / 0.11)) * 20) / 20;
       f.style.filter =
         'grayscale(' +
         gray +
         ')' +
         (d < 0 && !small ? ' blur(' + Math.round(-d * 8) / 2 + 'px)' : '');
-      f.style.zIndex = Math.round((d + 1) * 50);
+      f.style.zIndex = Math.round((d + 1) * (phone ? 24 : 50)); /* phones: always behind the text */
     });
   }
   function frame(t) {

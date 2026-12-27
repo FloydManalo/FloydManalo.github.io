@@ -205,16 +205,7 @@ const SITE = {
     },
   ],
   experienceIntro: 'The teams and communities I learn and work with.',
-  experience: [
-    {
-      venue: 'CyberPH',
-      title: 'Research and Innovation Committee',
-      date: '2026',
-      text: 'Recently accepted into the **Research and Innovation Committee** of CyberPH, a cybersecurity organization. So far, I\u2019ve been joining hands-on activities and the org\u2019s events. It also opens doors to cybersecurity events such as Capture the Flag (CTF) competitions, which I\u2019ve yet to try.',
-      type: '',
-      tools: '',
-    },
-  ],
+  experience: [],
   organizations: [{ year: '2026', org: 'CyberPH', role: 'Research and Innovation Committee' }],
   certificates: [
     // image = link to the certificate picture, verify = link to verify it (optional)

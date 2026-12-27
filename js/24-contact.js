@@ -129,6 +129,17 @@
   let data = {},
     db = null,
     owner = false;
+  /* a short message at the bottom of the screen */
+  let bye;
+  function tell(text) {
+    document.getElementById('toast')?.remove();
+    const t = mk('div', null, text);
+    t.id = 'toast';
+    t.setAttribute('role', 'status');
+    document.body.append(t);
+    clearTimeout(bye);
+    bye = setTimeout(() => t.remove(), 3500);
+  }
   const editing = () => owner && document.body.classList.contains('editing');
   function edit(k, name, cur) {
     const ov = mk('div', 'ov'),
@@ -184,6 +195,8 @@
           mail = k === 'email',
           el = mk(web || mail ? 'a' : 'button', 'kcard');
         el.style.setProperty('--c', BRAND[k]);
+        /* phones and tablets show only the logo, so screen readers get the name from here */
+        el.setAttribute('aria-label', name + ': ' + (cur.url ? cur.line : 'Link coming soon'));
         if (el.tagName === 'A') {
           el.href = cur.url;
           if (web) {
@@ -227,6 +240,7 @@
             } catch (x) {
               note.textContent = 'Username: ' + cur.url;
             }
+            if (!note.offsetWidth) tell(note.textContent); /* the card text is hidden here */
           }
         };
         new ResizeObserver(() => paint(a)).observe(cv);

@@ -203,6 +203,10 @@
       const { data } = await sb.auth.getSession();
       return !!data.session;
     },
+    async checkAnswers(first, second) {
+      const { data, error } = await sb.rpc('check_owner_answers', { first, second });
+      return error ? 'error' : data; // 'ok', 'no' or 'wait'
+    },
     async sendLink(email) {
       const { error } = await sb.auth.signInWithOtp({
         email,

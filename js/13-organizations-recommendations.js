@@ -98,6 +98,8 @@
       ...saved.filter((m) => !seed.some((e) => e._id === m._id)),
     ]
       .filter((e) => !e.hidden)
+      .sort(newest)
+      .slice(0, 3) /* Home shows the three newest; the Experience page shows all */
       .forEach((e) => {
         const r = mk('div', 'row exp');
         r.append(

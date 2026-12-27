@@ -384,7 +384,9 @@
         return o ? { ...e, ...o } : e;
       }),
       ...mine.filter((m) => !seed.some((e) => e._id === m._id)),
-    ].filter((e) => !e.hidden);
+    ]
+      .filter((e) => !e.hidden)
+      .sort(newest);
   };
   /* one pin per place; two or more there get a number and a pop-up list */
   if (!document.getElementById('pincss'))

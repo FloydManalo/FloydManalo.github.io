@@ -39,6 +39,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: Outfit, system-ui, sans-serif;
+  font-size: 14px; /* base text size: anything without its own size uses this */
 }
 a {
   color: inherit;
@@ -4802,4 +4803,18 @@ main .ccap > button:not(.pinfo):focus-visible {
   .pwin {
     transition: none;
   }
+}
+
+/* Home shows only the three newest blog posts; the Blog page shows them all */
+body:not([data-page="blog"]) #blog article.post:nth-of-type(n + 4) {
+  display: none;
+}
+
+/* tour: a tight outline for things in the top bar */
+#topbar .lit,
+#askbtn.lit {
+  outline-offset: 3px;
+}
+#topbar #menu.lit {
+  outline-offset: -5px;
 }

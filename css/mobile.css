@@ -1,5 +1,13 @@
 /* Phones and tablets only. Nothing here changes the desktop layout (1025px and wider).
    Rules of thumb: tap targets are 44px, body text is 16px, the smallest text is 12px. */
+#topbar {
+  display: contents;
+}
+#topbar .tname,
+#topcv,
+#topask {
+  display: none;
+}
 @media (max-width: 1024px) {
   html {
     -webkit-text-size-adjust: 100%;
@@ -30,18 +38,19 @@
   body aside nav .grp a,
   body aside a.chat {
     min-height: 44px;
-    font-size: 16px;
+    font-size: 14px;
     align-items: center;
   }
   body aside nav a.cpill {
+    font-size: 14px !important;
     height: 44px;
     margin-top: 4px;
   }
   body aside nav .cnt {
-    font-size: 13px;
+    font-size: 12px;
   }
   body aside .slabel {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   body aside #sideoff {
     width: 44px;
@@ -57,7 +66,7 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: 15px;
+    font-size: 14px;
     margin: 4px 0;
   }
   body aside .themes {
@@ -69,7 +78,7 @@
     min-height: 44px;
   }
   body aside .themes #askbtn {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   /* page titles leave room for the menu button */
@@ -128,13 +137,6 @@
     width: 44px;
     height: 44px;
     flex: none;
-  }
-  #home .glinks a {
-    min-height: 44px;
-    font-size: 16px;
-    padding: 9px 20px;
-    display: inline-flex;
-    align-items: center;
   }
   #chatbox button,
   #chatbox summary,
@@ -210,13 +212,194 @@
   }
 }
 
+@media (max-width: 1024px) {
+  /* top bar: menu, name and Ask, on every page */
+  body {
+    --bar: calc(46px + env(safe-area-inset-top, 0px));
+  }
+  #topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 7;
+    height: var(--bar);
+    padding: env(safe-area-inset-top, 0px) 12px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0b0b0d;
+    border-bottom: 1px solid #26262b;
+    transition:
+      opacity 0.8s,
+      visibility 0.8s;
+  }
+  .preintro #topbar,
+  body.gwait #topbar {
+    opacity: 0;
+    visibility: hidden;
+  }
+  #topbar #menu {
+    position: static;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #topbar .tname {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: auto;
+    font:
+      600 16px Outfit,
+      system-ui,
+      sans-serif;
+    color: #fffffc;
+    text-decoration: none;
+  }
+  #topask {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 13px;
+    border: 1.5px solid #0059ff;
+    border-radius: 99px;
+    background: #17171a;
+    color: #fffffc;
+    font:
+      500 14px Outfit,
+      system-ui,
+      sans-serif;
+    position: relative;
+  }
+  #topcv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-right: 4px;
+    padding: 0;
+    border: 1.5px solid #3a3a42;
+    border-radius: 50%;
+    background: none;
+    color: #fffffc;
+    position: relative;
+  }
+  #topcv::after {
+    content: "";
+    position: absolute;
+    inset: -7px -5px;
+  }
+  #topcv svg {
+    width: 15px;
+    height: 15px;
+  }
+  /* the pill looks 32px tall, but the area you can tap is 44px */
+  #topask::after {
+    content: "";
+    position: absolute;
+    inset: -7px -4px;
+  }
+  #topask svg {
+    width: 17px;
+    height: 17px;
+  }
+  /* the robot hides while Ask is open, so it never covers the send button */
+  body:has(#askbox:not(.shut)) #pal {
+    visibility: hidden;
+  }
+  /* every page starts below the bar */
+  body:not([data-page="home"]) main {
+    padding-top: var(--bar) !important;
+  }
+  body:not([data-page="home"]) main > section.snip > .sh:first-of-type {
+    padding-right: 0;
+  }
+  body[data-page="blog"] #blog .vtoggle {
+    right: 0;
+  }
+  /* --text is the one size for the paragraph, More about me, the buttons and the tools row */
+  #home.ghome {
+    --text: 15px;
+    padding-top: calc(var(--bar) + 12px) !important;
+  }
+  main > section {
+    scroll-margin-top: 120px !important;
+  }
+  /* the menu opens over the top bar and takes its place, with its own name and close button */
+  body aside {
+    top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+    left: 8px;
+    bottom: 8px;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    padding-top: 10px;
+  }
+  body aside > b {
+    display: flex;
+    align-items: center;
+    flex: none;
+    min-height: 40px;
+    margin: 0 8px 8px;
+    font-size: 16px;
+  }
+  body aside #sideoff {
+    top: 8px;
+    right: 6px;
+  }
+  /* the sound button sits beside the close button */
+  body aside .themes {
+    position: absolute;
+    top: 8px;
+    right: 48px;
+    margin: 0;
+  }
+  body aside .themes #sndbtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mute);
+  }
+  body aside .themes #sndbtn svg {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+  }
+  body aside hr:has(+ .themes) {
+    display: none;
+  }
+  /* phones and tablets have no mouse: no cursor switch, and no little robots jumping in the menu */
+  body aside #fxbtn,
+  body aside #askbtn /* Ask is in the top bar */,
+  body aside #yard {
+    display: none !important;
+  }
+}
 @media (max-width: 640px) {
   /* text sizes for a small screen */
+  /* About: a narrow column of text, so the photo ring has free space on both sides */
   body #about .acenter h2 {
-    font-size: 46px;
-    line-height: 1.02;
+    font-size: clamp(44px, 12.5vw, 60px);
+    line-height: 0.98;
   }
-  body #about .acenter p,
+  body #about .acenter p {
+    max-width: max(66vw, 236px);
+    margin-inline: auto;
+    font-size: 14px !important;
+    line-height: 1.75 !important;
+    text-wrap: balance;
+  }
+  body #about .apill {
+    padding: 1px 8px;
+    font-size: 13.5px;
+  }
   body .amore p,
   body .amore li {
     font-size: 16px;
@@ -227,6 +410,129 @@
   }
   #home .intro {
     font-size: 16px;
+  }
+}
+@media (max-width: 1024px) {
+  /* home, phones and tablets: everything reads from the left. The name sits in the space above the wave of the Earth */
+  #home h1 {
+    font-size: 26px !important;
+    text-align: left;
+  }
+  #home .gmain .role {
+    max-width: 274px;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+  #home .gmain::after {
+    display: none;
+  }
+  /* plain black behind the paragraph, so stars never sit on the text. It starts below the wave */
+  #home .gmain::before {
+    top: 60px;
+    background: linear-gradient(
+      transparent,
+      var(--bg) 24px,
+      var(--bg) calc(100% - 60px),
+      transparent
+    );
+  }
+  #home .gmain .intro {
+    font-size: var(--text);
+    text-align: left;
+    margin: 22px 0 0;
+  }
+  /* closed: the first paragraph, then the next line fades out as a hint that there is more */
+  #home .intro.foldable {
+    overflow: hidden;
+    max-height: var(--full);
+  }
+  /* slides only after a press, never while the page is measuring itself */
+  #home .intro.sliding {
+    transition: max-height 0.35s ease;
+  }
+  #home .intro.cut {
+    max-height: var(--shut);
+    -webkit-mask: linear-gradient(#000 calc(100% - 30px), transparent calc(100% + 4px));
+    mask: linear-gradient(#000 calc(100% - 30px), transparent calc(100% + 4px));
+  }
+  #home .imore:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0 0 4px;
+    padding: 0 12px 0 0;
+    border: 0;
+    background: none;
+    color: #fffffc;
+    font: inherit;
+    font-size: var(--text);
+  }
+  #home .imore::before {
+    content: "↓";
+    font-size: 17px;
+    transition: rotate 0.25s;
+  }
+  #home .imore[aria-expanded="true"]::before {
+    rotate: 180deg;
+  }
+  /* My work and GitHub are in the menu and on Contact, and Resume is in the top bar, so the home page stays calm */
+  #home .glinks {
+    display: none;
+  }
+  #home .gmain .stacks {
+    margin-top: 34px;
+  }
+  /* the tools row uses the same text size as the paragraph, and its logos scale with it */
+  #home .gmain .stacks h2,
+  #home .gmain .stacks .track li {
+    font-size: var(--text);
+  }
+  #home .gmain .stacks .track li :is(svg, img) {
+    width: calc(var(--text) * 1.4);
+    height: calc(var(--text) * 1.4);
+  }
+}
+@media (max-width: 1024px) {
+  /* certificates on phones and tablets: one at a time, like the projects. The next one slides in from the side.
+     --cert is the width: the full page, but never too big to fit on the screen together with its title */
+  .cfan {
+    --cert: min(100vw - 48px, 760px, max(320px, (100vh - 330px) * 1.41));
+    height: calc(var(--cert) / 1.41 + 12px);
+    margin-top: 28px;
+    touch-action: pan-y;
+  }
+  main .cc {
+    width: var(--cert);
+    aspect-ratio: 1.41;
+    background: #fff;
+  }
+  main .cc img {
+    height: 100%;
+    object-fit: contain; /* every certificate gets the same frame, and nothing is cut off */
+  }
+  main .cc[data-pos="1"],
+  main .cc[data-pos="-1"] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-10%, 0);
+  }
+  main .cc[data-pos="-1"] {
+    transform: translate(-90%, 0);
+  }
+  main .cc[data-pos="x"] {
+    transform: translate(-50%, 0);
+  }
+  main .ccap {
+    margin-top: 18px;
+  }
+}
+@media (max-width: 640px) {
+  .cfan {
+    --cert: calc(100vw - 36px);
   }
   main .kcard p,
   main .kcard small {
@@ -294,12 +600,155 @@
     padding-inline: 6px;
   }
 }
-@media (max-width: 350px) {
-  .kgrid {
-    grid-template-columns: 1fr !important;
+
+/* smaller phones: js/26-home-globe.js measures the screen and sets data-fit from 0 (normal) to 3 (smallest),
+   so the tools row always fits. Reading text never goes below 14px, and buttons stay 44px tall. */
+@media (max-width: 1024px) {
+  #home:not([data-fit="0"]) {
+    --text: 14px;
   }
-  #home .glinks a {
-    padding-inline: 15px;
+  #home[data-fit="1"] h1 {
+    font-size: 25px !important;
+  }
+  #home[data-fit="1"] .gmain .intro {
+    margin-top: 21px;
+    line-height: 1.55;
+  }
+  #home[data-fit="1"] .gmain .stacks {
+    margin-top: 28px;
+  }
+  #home:is([data-fit="2"], [data-fit="3"]) h1 {
+    font-size: 24px !important;
+  }
+  #home:is([data-fit="2"], [data-fit="3"]) .gmain .intro {
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+  #home:is([data-fit="2"], [data-fit="3"]) .intro.cut {
+    -webkit-mask: none;
+    mask: none;
+  }
+  #home:is([data-fit="2"], [data-fit="3"]) .imore:not([hidden]) {
+    margin-bottom: 0;
+  }
+  #home:is([data-fit="2"], [data-fit="3"]) .gmain .stacks {
+    margin-top: 24px;
+  }
+  #home:not([data-fit="0"]) .gmain .stacks h2 {
+    margin-bottom: 8px;
+  }
+  #home[data-fit="3"] h1 {
+    font-size: 23px !important;
+  }
+  #home[data-fit="3"] .gmain .intro {
+    margin-top: 10px;
+  }
+}
+/* tablets: the phone layout with bigger text and wider sides. The sizes still step down on short screens */
+/* tablets: a taller top bar. --tb grows with the screen (52px to 62px), and everything inside is a share of it,
+   so the bar keeps the same proportions. min-height leaves out phones held sideways */
+@media (min-width: 641px) and (max-width: 1024px) and (min-height: 500px) {
+  body {
+    --tb: clamp(52px, 35px + 2.65vw, 62px);
+    --bar: calc(var(--tb) + env(safe-area-inset-top, 0px));
+  }
+  #topbar {
+    gap: 10px;
+  }
+  #topbar .tname {
+    font-size: calc(var(--tb) * 0.34);
+  }
+  #topbar #menu svg {
+    width: calc(var(--tb) * 0.4);
+    height: calc(var(--tb) * 0.4);
+  }
+  #topask {
+    height: calc(var(--tb) * 0.69);
+    padding: 0 calc(var(--tb) * 0.29);
+    font-size: calc(var(--tb) * 0.3);
+  }
+  #topask svg {
+    width: calc(var(--tb) * 0.36);
+    height: calc(var(--tb) * 0.36);
+  }
+  #topcv {
+    width: calc(var(--tb) * 0.69);
+    height: calc(var(--tb) * 0.69);
+  }
+  #topcv svg {
+    width: calc(var(--tb) * 0.32);
+    height: calc(var(--tb) * 0.32);
+  }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  #home.ghome {
+    --text: 18px;
+    --name: 38px;
+  }
+  #home[data-fit="1"] {
+    --text: 17px;
+    --name: 34px;
+  }
+  #home[data-fit="2"] {
+    --text: 16px;
+    --name: 30px;
+  }
+  #home[data-fit="3"] {
+    --text: 15px;
+    --name: 26px;
+  }
+  #home.ghome h1 {
+    font-size: var(--name) !important;
+  }
+  #home .gmain {
+    width: 100%;
+    max-width: none;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+  #home .gmain .role {
+    max-width: 330px;
+    font-size: 14px;
+  }
+  #home .gmain .intro {
+    max-width: 62ch;
+  }
+  #topbar {
+    padding-inline: 18px 24px;
+  }
+}
+@media (max-width: 1024px) and (prefers-reduced-motion: reduce) {
+  #home .intro.sliding,
+  #home .imore::before {
+    transition: none;
+  }
+}
+
+/* Contact on phones and tablets: two rows of three cards with only the logo */
+@media (max-width: 1024px) {
+  main .kgrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  main .kgrid .kcard {
+    grid-column: span 1;
+  }
+  main .kcard .kbody {
+    display: none;
+  }
+  main .kcard .kart {
+    height: clamp(88px, 15vw, 132px);
+    border-bottom: 0;
+  }
+  main .kcard .kicon {
+    inset: 0;
+    margin: auto;
+    width: clamp(36px, 5.6vw, 52px);
+    height: clamp(36px, 5.6vw, 52px);
+  }
+  /* the blue dots fade out around the logo, so it stays clear */
+  main .kcard canvas {
+    -webkit-mask: radial-gradient(circle at 50% 50%, transparent 30px, #000 72px);
+    mask: radial-gradient(circle at 50% 50%, transparent 30px, #000 72px);
   }
 }
 

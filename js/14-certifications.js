@@ -208,6 +208,26 @@
       if (e.key === 'ArrowLeft') prev.click();
       if (e.key === 'Enter') cards[front].click();
     };
+    /* phones: swipe left or right to change the certificate */
+    let sx = null,
+      sy = 0;
+    fan.addEventListener(
+      'touchstart',
+      (e) => {
+        sx = e.touches.length === 1 ? e.touches[0].clientX : null;
+        sy = e.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    fan.addEventListener('touchend', (e) => {
+      if (sx === null || N < 2) return;
+      const dx = e.changedTouches[0].clientX - sx,
+        dy = e.changedTouches[0].clientY - sy;
+      sx = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      if (e.cancelable) e.preventDefault(); /* a swipe is not a tap, so do not open the big view */
+      (dx < 0 ? next : prev).click();
+    });
     function sync() {
       cards.forEach((c, i) => (c.dataset.pos = pos(i)));
       const c = list[front];

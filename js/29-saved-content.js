@@ -67,7 +67,7 @@ window.SAVED = {
         image: 'assets/seed/exp-undp.png',
         place: 'Turkey',
         sec: 'experience',
-        text: 'Applied to volunteer online with the **Guinea Environmental Digital Hub (GEDH)** on a validated forest-monitoring reference dataset for **SDGs 13 and 15**. My application is still in progress. If selected, I’ll interpret very high-resolution **Maxar satellite imagery** (2021 vs. 2025) on 30×30 m grid squares, classify land cover (trees, mangrove, cropland, built-up, water, wetlands), track deforestation and land-use change, and flag image anomalies.',
+        text: 'Applied to support the **Guinea Environmental Digital Hub (GEDH)** in building a validated forest-monitoring dataset for **SDGs 13 and 15**. Application in progress. If selected, I will interpret very high-resolution **Maxar satellite imagery** (2021 vs. 2025), classify land cover, track deforestation and land-use change, and flag image anomalies.',
         title: 'UN Online Volunteer Applicant — Satellite Image Interpreter',
         tools:
           'Maxar Satellite Imagery, Remote Sensing, Land Cover Classification, Labelling Tool, Data Annotation',
@@ -77,19 +77,36 @@ window.SAVED = {
       },
     },
     {
-      id: 'seed0',
+      id: 'exp-dict-spark',
       data: {
-        at: 1797870502543,
-        date: '2026',
-        image: 'assets/seed/exp-cyberph.png',
+        at: 1797851539485,
+        date: 'Nov 23 \u2013 Dec 7, 2026',
+        image: 'assets/seed/exp-spark.png',
         place: 'Philippines',
         sec: 'experience',
-        text: 'Recently accepted into the **Research and Innovation Committee** of CyberPH, a cybersecurity organization. So far, I\u2019ve been joining hands-on activities and the org\u2019s events. It also opens doors to cybersecurity events such as Capture the Flag (CTF) competitions, which I\u2019ve yet to try.',
-        title: 'Research and Innovation Committee',
-        tools: '',
-        type: '',
+        text: 'Gained hands-on practice in data analytics and visualization through full-day online training (8 AM to 5 PM). **Cleaned data using Excel and Python**, and created visualizations with **Tableau** and other visualization tools.',
+        title: 'SPARK Trainee \u2014 Data Analytics and Visualization',
+        tools: 'Excel, Python, Tableau, Data Cleaning, Data Visualization',
+        type: 'Online training',
         url: '',
-        venue: 'CyberPH',
+        venue: 'Department of Information and Communications Technology (DICT)',
+      },
+    },
+    {
+      id: 'exp-philsa-sbic-2026',
+      data: {
+        at: 1797851539486,
+        date: 'Sep 9 \u2013 Oct 28, 2026',
+        image: 'assets/seed/exp-philsa.png',
+        place: 'Philippines',
+        sec: 'experience',
+        text: 'Developed the concept for **VogGuard PH**, an early-warning idea for farmers affected by volcanic smog from Taal, through a mentoring program on building ventures with **satellite data**. Actively participated in sessions on problem identification, customer development, market sizing, and IP and data ethics. **Completed the program workbook** and submitted it on time for review.',
+        title: 'Participant \u2014 Space Business Innovation Camp (SBIC) 2026',
+        tools:
+          'Satellite Data, Customer Discovery, Design Thinking, Market Sizing, Value Proposition',
+        type: 'Mentoring program',
+        url: '',
+        venue: 'Philippine Space Agency (PhilSA)',
       },
     },
   ],
@@ -119,6 +136,25 @@ window.SAVED = {
       },
     },
   ],
+};
+/* sorts entries from newest to oldest by their date. For "Nov 23 \u2013 Dec 7, 2026" it uses the end date,
+   "Present" counts as now or later, and entries without a date go last */
+window.newest = (a, b) => {
+  const when = (e) => {
+    const end = String(e.date || '')
+      .split('\u2013')
+      .pop()
+      .trim();
+    if (/present/i.test(end)) return Infinity;
+    return (
+      Date.parse(
+        /^\d{4}$/.test(end) ? 'Jan 1, ' + end : end.replace(/^([a-z]+) (\d{4})$/i, '$1 1, $2'),
+      ) || 0
+    );
+  };
+  const x = when(a),
+    y = when(b);
+  return x === y ? 0 : y > x ? 1 : -1;
 };
 /* projects and certificates written in 01-config.js become normal entries, so "Edit site" can change or delete them too */
 (function () {

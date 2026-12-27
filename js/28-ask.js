@@ -223,12 +223,36 @@
   const open = (on) => {
     box.classList.toggle('shut', !on);
     btn.setAttribute('aria-expanded', String(on));
+    document.getElementById('topask')?.setAttribute('aria-expanded', String(on));
     if (on) {
       side.classList.remove('open');
       setTimeout(() => inp.focus({ preventScroll: true }), 80);
     }
   };
   btn.onclick = () => open(box.classList.contains('shut'));
+
+  /* phones: a top bar with the menu button, the name and Ask, so visitors notice both right away.
+     On bigger screens mobile.css hides the bar and the menu button works as before. */
+  const menu = document.getElementById('menu'),
+    bar = mk('header'),
+    home = mk('a', 'tname', SITE.name),
+    ask2 = btn.cloneNode(true);
+  bar.id = 'topbar';
+  home.href = '#home';
+  addEventListener('sitechange', () => (home.textContent = SITE.name));
+  ask2.id = 'topask';
+  ask2.onclick = btn.onclick;
+  menu.before(bar);
+  /* resume: a round button that presses the real resume link on the home page, so an uploaded resume works too */
+  const cv = mk('button');
+  cv.id = 'topcv';
+  cv.type = 'button';
+  cv.title = 'Resume';
+  cv.setAttribute('aria-label', 'Download resume');
+  cv.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>';
+  cv.onclick = () => document.querySelector('#home .glinks a[download]')?.click();
+  bar.append(menu, home, cv, ask2);
   close.onclick = () => open(false);
   row.onsubmit = (e) => {
     e.preventDefault();

@@ -83,7 +83,7 @@
       'I\u2019m Floyd\u2019s little helper, and this is my cozy corner. Thank you for looking around. Is that you, Floyd? You can sign in here.',
     );
     setTimeout(() => face.classList.contains('wow') && mood('happy'), 1100);
-    button('Yes, it\u2019s Floyd', true, askEmail).focus();
+    button('Yes, it\u2019s Floyd', true, askQuestions).focus();
     button('Just saying hi', false, () => {
       mood('love');
       say('Aww, hi there!', 'You made my day. Enjoy the rest of the portfolio!');
@@ -91,7 +91,8 @@
       setTimeout(close, 2200);
     });
 
-    function askEmail() {
+    /* two questions first. The answers are not in this code: the database checks them and limits the guesses */
+    function askQuestions() {
       mood('happy');
       acts.replaceChildren();
       if (!auth) {
@@ -102,6 +103,52 @@
         button('Got it', true, close).focus();
         return;
       }
+      const asks = [
+          ['Quick question first!', 'What\u2019s your favorite drink?'],
+          ['And one more!', 'What was your old Clash of Clans username?'],
+        ],
+        given = [];
+      const ask = () => {
+        acts.replaceChildren();
+        say(...asks[given.length]);
+        const input = mk('input');
+        input.placeholder = 'Your answer';
+        input.autocomplete = 'off';
+        input.maxLength = 60;
+        input.setAttribute('aria-label', asks[given.length][1]);
+        acts.append(input);
+        const go = button(given.length ? 'Check my answers' : 'Next', true, async () => {
+          const v = input.value.trim();
+          if (!v) return input.focus();
+          status.textContent = '';
+          given.push(v);
+          if (given.length < asks.length) return ask();
+          go.disabled = true;
+          status.textContent = 'Checking\u2026';
+          const result = await auth.checkAnswers(given[0], given[1]);
+          status.textContent = '';
+          if (result === 'ok') return askEmail();
+          given.length = 0;
+          ask();
+          mood('think');
+          status.textContent =
+            result === 'wait'
+              ? 'Too many guesses. Please try again in about 10 minutes.'
+              : result === 'no'
+                ? 'Hmm, that\u2019s not what I remember. Let\u2019s start again.'
+                : 'I could not check that. Please try again.';
+        });
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') go.click();
+        };
+        input.focus();
+      };
+      ask();
+    }
+
+    function askEmail() {
+      mood('happy');
+      acts.replaceChildren();
       say(
         'Welcome home, Floyd!',
         'Type your email and I\u2019ll send your sign\u2011in link. Keep your 2FA code nearby.',

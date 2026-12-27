@@ -14,7 +14,117 @@
   document.head.append(style);
   home.className = 'hero ghome';
   home.innerHTML =
-    '<div class="gmain gfade"><h1>Floyd Manalo</h1><p class="role">BSCS Student \u2022 Student Researcher \u2022 ML &amp; Geospatial Technology</p>\n<p class="intro">I’m a first-year computer science student at <b>BatStateU – TNEU</b>. I build web interfaces and map things with satellite data, and these days I’m focused on <b>machine learning</b>.<br><br>Right now I’m building <b>VogGuard PH</b>, a vog early-warning idea for farms near Taal. I love turning raw data into things people can actually use.</p>\n<nav class="glinks"><a href="https://github.com/FloydManalo?tab=repositories" target="_blank" rel="noopener">My work</a><a href="https://github.com/FloydManalo" target="_blank" rel="noopener">GitHub</a><a href="resume.pdf" download="Francis_Floyd_Manalo_CV.pdf">Download Resume</a></nav></div>\n<div id="gintro"><p>\u201cWe set out to explore the moon and instead discovered the Earth.\u201d</p><small>\u2014 BILL ANDERS, APOLLO 8</small><small id="gload" role="status">LOADING</small></div>';
+    '<div class="gmain gfade"><h1>Floyd Manalo</h1><p class="role">BSCS Student \u2022 Student Researcher \u2022 ML &amp; Geospatial Technology</p>\n<p class="intro">I’m a first-year computer science student at <b>BatStateU – TNEU</b>. I build web interfaces and map things with satellite data, and these days I’m focused on <b>machine learning</b>.<br><br>Right now I’m building <b>VogGuard PH</b>, a vog early-warning idea for farms near Taal. I love turning raw data into things people can actually use.</p>\n<button class="imore" type="button" aria-expanded="false" hidden><span>More about me</span></button>\n<nav class="glinks"><a href="https://github.com/FloydManalo?tab=repositories" target="_blank" rel="noopener">My work</a><a href="https://github.com/FloydManalo" target="_blank" rel="noopener">GitHub</a><a href="resume.pdf" download="Francis_Floyd_Manalo_CV.pdf"><span><span class="dlword">Download </span>Resume</span></a></nav></div>\n<div id="gintro"><p>\u201cWe set out to explore the moon and instead discovered the Earth.\u201d</p><small>\u2014 BILL ANDERS, APOLLO 8</small><small id="gload" role="status">LOADING</small></div>';
+  /* phones: the screen height is read once per screen width, because it changes when the address bar slides away.
+     The Earth and the text sizes use this fixed number, so they never change while scrolling or pressing buttons. */
+  let phoneW = 0,
+    phoneH = 0,
+    level = 0; /* 0 = normal sizes, 3 = smallest. mobile.css has the sizes for each level */
+  const EARTH = [1, 0.96, 0.9, 0.78]; /* Earth size at each level */
+  function screenHeight() {
+    if (innerWidth > 1024) return innerHeight;
+    /* a mouse means a computer window: no address bar there, so follow its real height */
+    if (innerWidth !== phoneW || (innerHeight !== phoneH && matchMedia('(pointer:fine)').matches)) {
+      phoneW = innerWidth;
+      const probe = document.createElement('div');
+      probe.style.cssText =
+        'position:fixed;top:0;width:0;height:100vh;height:100svh;visibility:hidden';
+      document.body.append(probe);
+      phoneH = Math.min(innerHeight, probe.offsetHeight || innerHeight);
+      probe.remove();
+    }
+    return phoneH;
+  }
+  /* phones: how far the name moves up into the space the wave leaves on the left */
+  const textLift = (r) =>
+    innerWidth > 1024
+      ? 0
+      : /* the title under the name must stay below the dip of the wave (0.26 of the Earth's radius) */
+        24 + r * 0.1 - Math.max(r * 0.02, r * 0.26 - home.querySelector('h1').offsetHeight - 6);
+  function earthSize(w, vh, txt) {
+    const r = Math.max(
+      90,
+      Math.min(w / 2.6, vh * 0.32),
+      Math.min(w / 2.4, (vh - txt - 90) / 1.26, vh * 0.36),
+    );
+    return innerWidth > 1024 ? r : r * EARTH[level];
+  }
+  let closedText = 0; /* height of all the home text while the intro is closed. The Earth is sized from this fixed number */
+  let settle = () => {};
+  /* "More about me" on phones: the first paragraph shows, and the button opens the rest (from "Right now I'm building").
+     The split point is the blank line in the text, so it still works after the text is changed in Edit site. */
+  (function () {
+    const text = home.querySelector('.intro'),
+      more = home.querySelector('.imore'),
+      box = home.querySelector('.gmain'),
+      phone = matchMedia('(max-width:1024px)');
+    let open = false,
+      shut = 0,
+      settled = '';
+    const extraText = () => (more.hidden ? 0 : text.offsetHeight - shut);
+    function fit() {
+      const br = text.querySelector('br + br');
+      const on = phone.matches && !!br && !document.body.classList.contains('editing');
+      more.hidden = !on;
+      text.classList.toggle('cut', on && !open);
+      text.classList.toggle('foldable', on);
+      if (!on) return;
+      const top = text.getBoundingClientRect().top,
+        rest = document.createRange();
+      rest.setStartAfter(br);
+      rest.setEndAfter(text.lastChild);
+      const next = rest.getClientRects()[0];
+      if (next) {
+        /* levels 0 and 1 also show the next line, faded, as a hint */
+        const line = parseFloat(getComputedStyle(text).lineHeight) || 24;
+        shut = Math.round(next.top - top + (level < 2 ? 0.87 : -0.85) * line);
+        text.style.setProperty('--shut', shut + 'px');
+      }
+      text.style.setProperty('--full', text.scrollHeight + 'px');
+    }
+    /* try the normal sizes first, then smaller ones, until everything down to the tools row fits on the screen */
+    settle = () => {
+      if (!box.offsetHeight) return;
+      const vh = screenHeight(),
+        key = [innerWidth, vh, text.innerHTML, document.body.classList.contains('editing')].join();
+      if (key === settled)
+        return; /* nothing real changed, so never measure again: this is what stops the jumping */
+      settled = key;
+      text.classList.remove('sliding');
+      for (level = 0; level < 4; level++) {
+        home.dataset.fit = level;
+        fit();
+        closedText = box.offsetHeight - extraText();
+        if (!phone.matches || level === 3) break;
+        const look = getComputedStyle(home),
+          space = (parseFloat(look.paddingTop) || 0) + (parseFloat(look.rowGap) || 0),
+          size = earthSize(home.clientWidth - 32, vh, closedText),
+          above = home.offsetTop + space + size * 1.18 - textLift(size);
+        if (above + closedText <= vh - 8) break;
+      }
+    };
+    more.onclick = () => {
+      text.classList.add('sliding'); /* the only time the height is animated */
+      open = !open;
+      more.setAttribute('aria-expanded', open);
+      more.firstChild.textContent = open ? 'Show less' : 'More about me';
+      fit();
+    };
+    const again = () => {
+      settled = '';
+      settle();
+    };
+    again();
+    addEventListener('resize', settle);
+    addEventListener('load', again);
+    document.fonts && document.fonts.ready.then(again);
+    new MutationObserver(settle).observe(text, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    new MutationObserver(settle).observe(document.body, { attributeFilter: ['class'] });
+  })();
   /* tools row: move the site's existing "Tools I build with" strip into the hero, under the buttons */
   const tools = document.querySelector('.stacks');
   if (tools) {
@@ -62,6 +172,7 @@
     TAU = Math.PI * 2;
   const SPEED = 0.12; // radians per second
   const clamp = (v) => Math.max(0, Math.min(1, v));
+  const soften = (v) => clamp(v) * clamp(v) * (3 - 2 * clamp(v)); /* 0 to 1 with soft ends */
 
   // Smooth 3D noise, so the texture wraps around the globe with no seam
   const rand = (x, y, z) => {
@@ -117,6 +228,7 @@
   home.prepend(canvas);
   const root = document.documentElement,
     sys = matchMedia('(prefers-color-scheme:dark)');
+  let repaint = null; /* redraws the Earth at once after a size change, so it never blinks */
   let built = '',
     W = 0,
     R = 0,
@@ -129,19 +241,24 @@
     last = 0,
     drag = null;
   function build() {
+    settle();
     const w = home.clientWidth - 32,
-      vh = innerHeight / (innerWidth > 1024 ? 0.82 : 1),
-      txt = home.querySelector('.gmain').offsetHeight,
+      vh = screenHeight() / (innerWidth > 1024 ? 0.82 : 1),
+      txt =
+        innerWidth <= 1024 && closedText ? closedText : home.querySelector('.gmain').offsetHeight,
       key =
-        w + 'x' + Math.round(vh) + 'x' + txt + (innerWidth > 1024 ? 'x' + home.clientHeight : '');
+        w +
+        'x' +
+        Math.round(vh) +
+        'x' +
+        txt +
+        'x' +
+        level +
+        (innerWidth > 1024 ? 'x' + home.clientHeight : '');
     if (w <= 0 || key === built) return;
     built = key;
     W = w;
-    R = Math.max(
-      90,
-      Math.min(W / 2.6, vh * 0.32),
-      Math.min(W / 2.4, (vh - txt - 90) / 1.26, vh * 0.36),
-    );
+    R = earthSize(W, vh, txt);
     CX = W / 2;
     CY = R * 1.2;
     const side = innerWidth > 1024;
@@ -178,13 +295,33 @@
     canvas.height = H * dpr;
     canvas.style.width = W + 'px';
     canvas.style.height = H + 'px';
-    canvas.style.marginBottom = side ? '0px' : -R + 'px';
+    canvas.style.marginBottom = side ? '0px' : -R - textLift(R) + 'px';
     canvas.style.marginTop = side ? '0px' : -R * 0.12 + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     place(R);
+    if (repaint && !playing) repaint();
   }
-  function place(r) {
-    CELL = Math.max(r / 75, 3 + r / R);
+  /* phones: the bottom edge of the Earth is one wave through these points: [distance from the middle, height].
+     nx is the distance from the middle (-1 = left edge, 1 = right edge); the answer is a height in Earth radiuses. */
+  const waves = () => innerWidth <= 1024;
+  const WAVE = [
+    [-1.4, -0.04],
+    [-0.72, -0.11] /* top of the soft hill, above the name */,
+    [0.56, 0.23] /* bottom of the dip */,
+    [1.25, -0.02] /* swoop up at the right end */,
+  ];
+  const wave = (nx) => {
+    let i = 0;
+    while (i < 2 && nx > WAVE[i + 1][0]) i++;
+    const [x1, y1] = WAVE[i],
+      [x2, y2] = WAVE[i + 1],
+      t = clamp((nx - x1) / (x2 - x1));
+    return y1 + ((y2 - y1) * (1 - Math.cos(t * Math.PI))) / 2;
+  };
+  /* cover: how far the black curve has risen over the Earth during the intro (0 = not yet, 1 = in place) */
+  function place(r, cover = 1) {
+    /* space between dots: 3.2 on phones; on computers it grows with the Earth, so the look stays the same */
+    CELL = waves() ? 3.5 - (0.3 * r) / R : Math.max(r / 94, 3 + (0.2 * r) / R);
     const tilt = 23.4 * RAD,
       tip = 12 * RAD,
       a = 45 * RAD,
@@ -203,7 +340,9 @@
           t = clamp(
             side
               ? (lam + 0.7) / 0.85
-              : (r * (0.08 + 0.16 * nx * nx + 1.3 * (1 - g)) - y) / (r * 0.3),
+              : waves()
+                ? (r * (wave(nx) + 2.1 * (1 - cover)) - y) / (r * (0.17 + 0.85 * (1 - cover)))
+                : (r * (0.08 + 0.16 * nx * nx + 1.3 * (1 - g)) - y) / (r * 0.3),
           ),
           s = t * t * (3 - 2 * t),
           fade = side ? 1 - g * (1 - (0.3 + 0.7 * s)) : s,
@@ -221,13 +360,15 @@
           start: Math.min(TH - 1, Math.floor((0.5 - Math.asin(up) / Math.PI) * TH)) * TW,
           col: ((Math.atan2(bx, front) + 20 * RAD) / TAU + 0.5) * TW,
           lit:
-            0.08 +
-            (1.2 - 0.5 * k) *
-              Math.max(
-                0,
-                nx * (-0.62 + 1.42 * k) + ny * (0.45 - 0.15 * k) + nz * (0.64 - 0.29 * k),
-              ),
-          rim: 0.25 * Math.pow(1 - nz, 3) * clamp(ny - nx * (1 - 2 * k) + 0.6),
+            (0.08 +
+              (1.2 - 0.5 * k) *
+                Math.max(
+                  0,
+                  nx * (-0.62 + 1.42 * k) + ny * (0.45 - 0.15 * k) + nz * (0.64 - 0.29 * k),
+                )) *
+            /* loading screen: a deeper night side on the lower right. It clears away as the Earth grows */
+            (1 - (1 - g) * (1 - soften((ny * 0.55 - nx * 0.75 + nz * 0.35 + 0.2) / 1.05))),
+          rim: (0.25 - 0.17 * (1 - g)) * Math.pow(1 - nz, 3) * clamp(ny - nx * (1 - 2 * k) + 0.6),
         });
       }
   }
@@ -329,7 +470,7 @@
       modelKey = key;
       buildModel(u);
     }
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = alpha * glow;
     ctx.drawImage(model, px - 13.5 * s, py - 6 * s, model.width / k, model.height / k);
     if (time % 1200 <= 600) {
       ctx.fillStyle = '#FFFFFC';
@@ -356,21 +497,31 @@
       sprite(time, x, y, s, nearText * behind);
       return;
     }
-    const p = (time / 16000) % 1,
-      t = Math.PI + p * (Math.PI + 0.5),
-      k = -18 * RAD,
-      ox = Math.cos(t) * Math.min(R * 1.55, W - CX - 14),
-      oy = Math.sin(t) * R * 1.14;
-    const x = ox * Math.cos(k) - oy * Math.sin(k),
-      y = ox * Math.sin(k) + oy * Math.cos(k),
+    /* phones and tablets: a tilted orbit. It rises from the wave, crosses the front of the Earth to the upper right,
+       turns outside the Earth, then goes back behind it. */
+    const turn = (100 - 165 * ((time / 13000) % 1)) * RAD,
+      tilt = -38 * RAD,
+      ox = Math.cos(turn) * R * 1.36,
+      oy = (Math.sin(turn) * 0.24 - 0.12) * R,
+      x = ox * Math.cos(tilt) - oy * Math.sin(tilt),
+      y = ox * Math.sin(tilt) + oy * Math.cos(tilt),
+      far = Math.hypot(x, y) / R,
+      front = turn > 0,
       s = Math.max(1, R / 170);
-    ctx.globalAlpha = Math.min(
-      clamp(p * 10),
-      clamp((1 - p) * 10),
-      clamp((0.34 * R - y) / (0.16 * R)),
+    const seen = Math.min(
+      clamp((wave(x / R) * R - y) / (0.14 * R)) /* fades in as it leaves the wave */,
+      front ? 1 : clamp((far - 0.94) / 0.12) /* fades out as it goes behind the Earth */,
     );
-    sprite(time, CX + x, CY + y, s, ctx.globalAlpha);
-    ctx.globalAlpha = 1;
+    if (!seen) return;
+    /* a soft shadow, so it stays easy to see over bright land */
+    if (front && far < 1.05) {
+      const g = ctx.createRadialGradient(CX + x, CY + y, 2 * s, CX + x, CY + y, 19 * s);
+      g.addColorStop(0, 'rgba(0,0,0,' + 0.85 * seen * glow + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(CX + x - 19 * s, CY + y - 19 * s, 38 * s, 38 * s);
+    }
+    sprite(time, CX + x, CY + y, s, seen);
   }
 
   const isDark = () =>
@@ -396,7 +547,14 @@
   /* intro: the canvas starts small at screen centre, waits, then grows into place */
   const HOLD = 2800,
     READ = 6000 /* time to read the quote and turn the sound on, counted from the first paint */,
-    GROW = 1800;
+    GROW = 2400;
+  /* natural movement: starts gently, then slows down for a long, soft landing */
+  const settleIn = (t) => {
+    const w = 1 - Math.pow(1 - t, 1.3);
+    return w * w * (3 - 2 * w);
+  };
+  let landed = -1e9 /* when the Earth finished growing */,
+    glow = 1; /* the light around the Earth and the satellite fade in after that */
   let start = 0,
     from = null,
     ready = false,
@@ -408,7 +566,7 @@
   /* scan reveal: a line of light sweeps down and uncovers the element, with fine rays that fade out behind it */
   style.textContent +=
     '.gbeam{position:fixed;pointer-events:none;z-index:60;will-change:transform}' +
-    'body.gscanning #ask{opacity:0;visibility:hidden}body.gscanning aside *,body.gscanning aside *::before{animation-play-state:paused!important}';
+    '#ask{transition:opacity .6s .3s,visibility 0s .3s}body.gscanning #ask{opacity:0;visibility:hidden;transition:none}body.gscanning aside *,body.gscanning aside *::before{animation-play-state:paused!important}';
   function scan(el, extra, isText, done) {
     const r = el && el.getBoundingClientRect();
     if (!r || !r.width || r.right <= 0) {
@@ -611,6 +769,7 @@
       );
     }
     document.documentElement.classList.remove('preintro');
+    if (playing) landed = performance.now();
     playing = false;
     canvas.style.transform = '';
     canvas.style.filter = '';
@@ -656,7 +815,7 @@
     }
 
     const q = clamp((time - start - HOLD) / GROW),
-      e = q * q * q * (q * (q * 6 - 15) + 10);
+      e = settleIn(q);
     if (q > 0 && heard < 2) {
       heard = 2;
       window.introSound && introSound('grow', GROW / 1000);
@@ -666,7 +825,8 @@
     load.parentNode.style.opacity = q > 0 ? 0 : '';
     canvas.style.filter = q > 0 ? 'none' : '';
     canvas.style.transform = 'translate(' + from.x * (1 - e) + 'px,' + from.y * (1 - e) + 'px)';
-    place(56 + (R - 56) * e);
+    /* the curve rises like a soft shadow that gets sharper, and lands together with the Earth */
+    place(56 + (R - 56) * e, settleIn(clamp((q - 0.08) / 0.92)));
     if (q === 1) {
       canvas.style.filter = '';
       finish();
@@ -676,17 +836,32 @@
     const side = innerWidth > 1024,
       fadeOut = side
         ? ctx.createLinearGradient(CX, 0, CX + R, 0)
-        : ctx.createLinearGradient(0, CY, 0, CY - R);
+        : waves()
+          ? /* phones: fades out along the slope of the wave */
+            ctx.createLinearGradient(CX, CY - R * 0.05, CX + R * 0.23, CY - R)
+          : ctx.createLinearGradient(0, CY, 0, CY - R);
     fadeOut.addColorStop(0, 'rgba(255,255,252,0)');
     fadeOut.addColorStop(1, 'rgba(255,255,252,.16)');
     ctx.strokeStyle = fadeOut;
     ctx.globalCompositeOperation = 'destination-over';
+    ctx.save();
+    ctx.globalAlpha = glow;
+    if (waves()) {
+      /* the glow stops at the same wave */
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let x = 0; x <= W; x += 6) ctx.lineTo(x, CY + R * (wave((x - CX) / R) - 0.1));
+      ctx.lineTo(W, 0);
+      ctx.clip();
+    }
     for (const w of [4, 10, 20]) {
       ctx.lineWidth = w;
       ctx.beginPath();
-      ctx.arc(CX, CY, R, side ? -Math.PI / 2 : Math.PI, side ? Math.PI / 2 : TAU);
+      if (waves()) ctx.arc(CX, CY, R, 0, TAU);
+      else ctx.arc(CX, CY, R, side ? -Math.PI / 2 : Math.PI, side ? Math.PI / 2 : TAU);
       ctx.stroke();
     }
+    ctx.restore();
     ctx.globalCompositeOperation = 'source-over';
   }
   style.textContent += 'body[data-page=home]:not(.gtalk) #pal span{display:none}';
@@ -722,14 +897,12 @@
   });
   build();
   /* dot stamps: each dot shape is computed once, then copied into a pixel buffer */
-  const stamps = new Map();
+  const stamps = [];
   let img = null,
     pix = null;
   function stamp(q, sx, sy) {
     const key = q * 16 + sx * 4 + sy;
-    let s = stamps.get(key);
-    if (s) return s;
-    s = [];
+    const s = [];
     const r = q / 8,
       fx = sx / 4,
       fy = sy / 4,
@@ -739,8 +912,7 @@
         const a = Math.round(clamp(r + 0.5 - Math.hypot(x + 0.5 - fx, y + 0.5 - fy)) * 255);
         if (a) s.push(x, y, a);
       }
-    stamps.set(key, s);
-    return s;
+    return (stamps[key] = Int32Array.from(s));
   }
   function paintDots(light) {
     const k = ctx.getTransform().a,
@@ -755,20 +927,30 @@
       pix = new Uint32Array(img.data.buffer);
     } else pix.fill(0);
     const rgb = light ? 0x111111 : 0xfcffff,
-      turn = (angle / TAU) * TW;
+      turn = ((((angle / TAU) * TW) % TW) + TW) % TW,
+      tiny = innerWidth > 1024 ? 0.35 : 0.45;
     for (const d of screen) {
-      let p = (d.col - turn) % TW;
+      let p = d.col - turn;
       if (p < 0) p += TW;
+      else if (p >= TW) p -= TW;
       const col = p | 0,
         m = texture[d.start + col],
         v = clamp((m + (texture[d.start + ((col + 1) % TW)] - m) * (p - col)) * d.lit + d.rim),
         r = CELL * 0.71 * Math.sqrt(Math.max(light ? 1 - v : v, 0.04)) * d.fade;
-      if (r < 0.45) continue;
-      const X = d.x * k - x0,
-        Y = d.y * k - y0,
-        ix = Math.floor(X),
-        iy = Math.floor(Y),
-        s = stamp(Math.round(r * k * 8), ((X - ix) * 4) | 0, ((Y - iy) * 4) | 0);
+      if (r < tiny) continue; /* too small to see */
+      /* a dot never moves, so its place in the picture is worked out once and remembered */
+      if (d.k !== k) {
+        const X = d.x * k - x0,
+          Y = d.y * k - y0;
+        d.k = k;
+        d.ix = Math.floor(X);
+        d.iy = Math.floor(Y);
+        d.sub = (((X - d.ix) * 4) | 0) * 4 + (((Y - d.iy) * 4) | 0);
+      }
+      const ix = d.ix,
+        iy = d.iy,
+        q = Math.round(r * k * 8),
+        s = stamps[q * 16 + d.sub] || stamp(q, d.sub >> 2, d.sub & 3);
       for (let i = 0; i < s.length; i += 3) {
         const px = ix + s[i],
           py = iy + s[i + 1];
@@ -799,10 +981,14 @@
         velocity += (SPEED - velocity) * Math.min(1, dt * 1.5);
         angle += velocity * dt;
       }
+      glow = settleIn(clamp((time - landed) / 1400));
       const light = !isDark();
       ctx.clearRect(0, 0, canvas.width * 2, canvas.height * 2);
-      paintDots(light);
-      if (!light && !playing) bloom();
+      repaint = () => {
+        paintDots(light);
+        if (!light && !playing) bloom();
+      };
+      repaint();
       if (!playing) satellite(time);
     } else if (playing && home.hidden) finish();
     requestAnimationFrame(draw);

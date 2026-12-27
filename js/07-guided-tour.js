@@ -2,7 +2,11 @@
    To change what it says, edit the list near the top. */
 (function () {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  /* each line tells Floyd's story; a function reads the live page so counts and titles stay current */
+  /* phones and tablets: the sidebar is a drawer, and the Ask button is in the top bar */
+  const small = () => innerWidth <= 1024;
+  /* each stop: [what to point at, what to say, face, move, where it is].
+     'fixed' = always on screen, so no scrolling. 'drawer' = inside the sidebar, so phones open it first.
+     Each line tells Floyd's story; a function reads the live page so counts and titles stay current */
   const steps = [
     [
       '',
@@ -42,7 +46,7 @@
     ],
     [
       '#organizations h2',
-      "He's on CyberPH's Research and Innovation Committee, and he's applying to be a UN Online Volunteer who reads satellite images to track forests.",
+      "He joined PhilSA's Space Business Innovation Camp and DICT's data analytics training, and he's applying to be a UN Online Volunteer who reads satellite images to track forests.",
       'cool',
       'wiggle',
     ],
@@ -65,10 +69,28 @@
       'jump',
     ],
     [
+      () => (small() ? '#menu' : 'aside nav'),
+      () =>
+        small()
+          ? 'This button opens the sidebar. Every page is in there, so you can hop anywhere.'
+          : 'This is the sidebar. Every page is in here, so you can hop anywhere.',
+      'happy',
+      'wiggle',
+      'fixed',
+    ],
+    [
       'aside a.chat',
-      "Away from code, it's music, painting and Stardew Valley. Say hi in the community chat!",
+      "Drop by the community chat and say hi! Away from code, he's into music, painting and Stardew Valley.",
       'love',
-      'spin',
+      'jump',
+      'drawer',
+    ],
+    [
+      () => (small() ? '#topask' : '#askbtn'),
+      "And if you need to ask anything, I'm here! Just press Ask.",
+      'happy',
+      'poke',
+      'fixed',
     ],
   ];
   window.TOUR = steps; /* Site settings can replace these lines */
@@ -80,6 +102,13 @@
     return d;
   };
   const moves = {
+    poke: [
+      { transform: 'none' },
+      { transform: 'translateY(-12px)' },
+      { transform: 'none' },
+      { transform: 'translateY(-12px)' },
+      { transform: 'none' },
+    ],
     spin: [{ rotate: '0deg' }, { rotate: '360deg' }],
     jump: [
       { scale: '1' },
@@ -89,6 +118,18 @@
     ],
     wiggle: [{ rotate: '0deg' }, { rotate: '-18deg' }, { rotate: '18deg' }, { rotate: '0deg' }],
   };
+  /* opens or closes the sidebar on phones; it only closes what the tour opened */
+  let opened = false;
+  function drawer(on) {
+    const side = document.querySelector('aside');
+    if (on && !small()) {
+      if (document.body.classList.contains('noside')) document.getElementById('menu').click();
+      return;
+    }
+    if (on || opened) side.classList.toggle('open', on);
+    opened = on;
+  }
+  let under = false; /* stand below the thing and look up at it, instead of beside it */
   let n = 0,
     bot,
     bar,
@@ -116,13 +157,18 @@
     }
   }
   function show() {
-    const [sel, line, mood, move] = steps[n],
+    const [where, line, mood, move, spot] = steps[n],
+      sel = typeof where === 'function' ? where() : where,
       text = typeof line === 'function' ? line() : line,
       el = sel ? document.querySelector(sel) : null;
     lit && lit.classList.remove('lit');
     lit = el;
     el && el.classList.add('lit');
-    if (el && !sel.startsWith('aside')) {
+    /* the wait lets the drawer's own "tap outside to close" run first */
+    setTimeout(() => bot && !finishing && drawer(spot === 'drawer' && lit === el), 0);
+    under = !!spot && small();
+    if (spot) scrollId++;
+    if (el && !spot) {
       const rr = el.getBoundingClientRect();
       glideTo(
         Math.max(
@@ -182,6 +228,7 @@
     clearTimeout(timer);
     const face = bot.firstChild,
       say = bot.lastChild;
+    drawer(false);
     bar.style.display = 'none';
     lit && lit.classList.remove('lit');
     lit = null;
@@ -219,7 +266,17 @@
       r = range.getBoundingClientRect();
     }
     const t = Date.now() / 300;
-    const g = goal && goal();
+    const box = lit && lit.getBoundingClientRect(),
+      below = under && !goal && box && box.width;
+    const inMenu = below && steps[n][4] === 'drawer';
+    const g = inMenu
+      ? { x: r.right + 16, y: box.top + box.height / 2 - 17 } /* beside the words in the menu */
+      : below
+        ? {
+            x: Math.min(innerWidth - 54, Math.max(10, box.left + box.width / 2 - 21)),
+            y: box.bottom + 24,
+          }
+        : goal && goal();
     const x = g ? g.x : Math.min(innerWidth - 270, Math.max(8, r.right + 28)),
       y = g ? g.y : Math.min(innerHeight - 110, Math.max(24, r.top - 12));
     let dx, dy;
@@ -243,9 +300,13 @@
       .querySelectorAll('i')
       .forEach(
         (i) =>
-          (i.style.translate = `${Math.max(-6, Math.min(6, dx))}px ${Math.max(-6, Math.min(6, dy))}px`),
+          (i.style.translate = `${Math.max(-6, Math.min(6, dx))}px ${below && !inMenu ? -6 : Math.max(-6, Math.min(6, dy))}px`),
       );
-    bot.lastChild.classList.toggle('up', by > innerHeight - 240);
+    /* near the right edge the speech bubble slides left, so it stays on the screen */
+    bot.lastChild.style.left = below
+      ? Math.min(0, innerWidth - 10 - bot.lastChild.offsetWidth - bx) + 'px'
+      : '';
+    bot.lastChild.classList.toggle('up', !!inMenu || by > innerHeight - 240);
     requestAnimationFrame(fly);
   }
   function advance() {
@@ -263,6 +324,7 @@
     scrollId++;
     goal = null;
     finishing = false;
+    drawer(false);
     bot.remove();
     bar.remove();
     bot = null;
