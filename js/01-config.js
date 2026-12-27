@@ -268,7 +268,7 @@ const SITE = {
       role: 'ROLE, ORGANIZATION',
     },
   ],
-  chatApi: '', // your deployed Next.js route, for example https://your-robot.vercel.app/api/chat
+  chatApi: 'https://ddpajoyvaicmndghwzus.supabase.co/functions/v1/chat', // Supabase function that asks Gemini
   socials: {
     facebook: 'https://web.facebook.com/floyd.manalo.31',
     linkedin: 'https://ph.linkedin.com/in/floyd-manalo-6b8a9443a',

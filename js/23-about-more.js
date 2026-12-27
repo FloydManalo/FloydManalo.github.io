@@ -532,7 +532,10 @@
       throw new Error('My brain isn\u2019t connected yet. Email Floyd at ' + M + '.');
     const res = await fetch(SITE.chatApi, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + window.SUPABASE_CONFIG?.key,
+      },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
     }).catch(() => {

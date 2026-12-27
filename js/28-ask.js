@@ -191,7 +191,10 @@
       try {
         const res = await fetch(SITE.chatApi, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + window.SUPABASE_CONFIG?.key,
+          },
           body: JSON.stringify({ message: q, ...chat }),
           signal: AbortSignal.timeout(30000),
         });
