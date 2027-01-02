@@ -1,4 +1,4 @@
-/* About footer: rotating dot-matrix moon horizon. Drag to spin. Follows the site theme. */
+/* Page footer: rotating dot-matrix moon horizon. Drag to spin. Follows the site theme. */
 (function () {
   const about = document.getElementById('about');
   if (!about) return;
@@ -478,15 +478,27 @@
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
 
+  /* the moon closes every page: keep it last, just above the end footer */
   const place = () => {
-    const end = document.querySelector('main footer');
-    if (document.body.dataset.page === 'home' && end) {
+    const main = document.querySelector('main'),
+      end = main.querySelector(':scope > footer');
+    if (end) {
       if (foot.nextElementSibling !== end) end.before(foot);
-    } else {
-      const mark = document.querySelector('.amore') || about;
-      if (mark.nextElementSibling !== foot) mark.after(foot);
-    }
+    } else if (main.lastElementChild !== foot) main.append(foot);
   };
+  /* short pages: push the moon down so it ends at the bottom of the screen */
+  let extra = 0;
+  const settle = () => {
+    const bottom = document.querySelector('main').getBoundingClientRect().bottom + scrollY;
+    /* adjust the space already added until the page ends exactly at the screen's bottom */
+    const next = Math.max(0, extra + innerHeight - bottom);
+    if (Math.abs(next - extra) < 0.5) return;
+    extra = next;
+    foot.style.marginTop = extra ? extra + 'px' : '';
+  };
+  new ResizeObserver(settle).observe(document.querySelector('main'));
+  addEventListener('resize', settle);
+  addEventListener('hashchange', () => requestAnimationFrame(settle));
   new MutationObserver(place).observe(document.body, {
     attributes: true,
     attributeFilter: ['data-page'],
@@ -494,7 +506,7 @@
   place();
   const style = document.createElement('style');
   style.textContent =
-    'body[data-page=home] .moonfoot{display:block!important;background:none;position:relative;margin:0}';
+    'body .moonfoot{display:block!important;position:relative}body:not([data-page=about]) .moonfoot{background:none;margin:0}';
   document.head.append(style);
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver((es) => {

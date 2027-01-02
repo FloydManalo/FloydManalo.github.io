@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <style>
+      :root {
+        color-scheme: dark !important;
+        background: #000;
+      }
+    </style>
     <title>Floyd Manalo | Computer Science Student &amp; Geospatial Tech Portfolio</title>
     <!-- search results: the summary under the title, and the one official address -->
     <meta name="description" content="Floyd Manalo is a first-year BS Computer Science student at Batangas State University interested in geospatial tech, satellite data and machine learning." />
@@ -63,7 +70,12 @@
      shows before styles.css and the scripts arrive. The real intro in js/26-home-globe.js then takes over in the same spot.
      Other pages show only the word LOADING. -->
     <script>
+      /* the site is dark only: if a viewer or extension switches the theme, switch it straight back */
       document.documentElement.dataset.theme = "dark";
+      new MutationObserver(function () {
+        var r = document.documentElement;
+        if (r.dataset.theme !== "dark") r.dataset.theme = "dark";
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       (function () {
         var r = document.documentElement;
         r.classList.add("skon");
@@ -294,8 +306,8 @@
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/styles.css?v=5" />
-    <script src="js/01-config.js?v=5"></script>
+    <link rel="stylesheet" href="css/styles.css?v=6" />
+    <script src="js/01-config.js?v=6"></script>
     <!-- hide the sidebar and page from the first paint, until the intro takes over -->
     <style>
       .preintro aside,
@@ -801,41 +813,43 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="js/supabase-config.js?v=5"></script>
-    <script src="js/supabase-shim.js?v=5"></script>
-    <script src="js/29-saved-content.js?v=5"></script>
-    <script src="js/02-pages-and-layout.js?v=5"></script>
+    <script src="js/supabase-config.js?v=6"></script>
+    <script src="js/supabase-shim.js?v=6"></script>
+    <script src="js/29-saved-content.js?v=6"></script>
+    <script src="js/02-pages-and-layout.js?v=6"></script>
     <div id="pal" aria-hidden="true"><i></i><i></i><span></span></div>
-    <script src="js/03-cursor-buddy.js?v=5"></script>
-    <script src="js/04-sidebar-mini-robots.js?v=5"></script>
-    <script src="js/33-reactions.js?v=5"></script>
-    <script src="js/05-sidebar-nav-and-chat.js?v=5"></script>
-    <script src="js/06-buddy-bubble-flip.js?v=5"></script>
-    <script src="js/07-guided-tour.js?v=5"></script>
-    <script src="js/08-certificate-effect-legacy.js?v=5"></script>
-    <script src="js/09-chat-panel.js?v=5"></script>
-    <script src="js/10-titles-links-chat-rules.js?v=5"></script>
-    <script src="js/11-owner-edit-blog-comments.js?v=5"></script>
-    <script src="js/12-resources-and-research.js?v=5"></script>
-    <script src="js/13-organizations-recommendations.js?v=5"></script>
-    <script src="js/14-certifications.js?v=5"></script>
-    <script src="js/15-projects.js?v=5"></script>
-    <script src="js/16-smooth-scroll.js?v=5"></script>
-    <script src="js/17-github-activity.js?v=5"></script>
-    <script src="js/18-sounds.js?v=5"></script>
-    <script src="js/19-sidebar-extras.js?v=5"></script>
-    <script src="js/20-experience.js?v=5"></script>
-    <script src="js/21-starfield.js?v=5"></script>
-    <script src="js/22-about-orbit.js?v=5"></script>
-    <script src="js/23-about-more.js?v=5"></script>
-    <script src="js/24-contact.js?v=5"></script>
-    <script src="js/25-about-footer.js?v=5"></script>
-    <script src="js/26-home-globe.js?v=5"></script>
-    <script src="js/27-page-transition.js?v=5"></script>
-    <script src="js/28-ask.js?v=5"></script>
-    <script src="js/30-visitor-pass.js?v=5"></script>
-    <script src="js/31-site-settings.js?v=5"></script>
-    <script src="js/32-secret-door.js?v=5"></script>
+    <script src="js/03-cursor-buddy.js?v=6"></script>
+    <script src="js/04-sidebar-mini-robots.js?v=6"></script>
+    <script src="js/33-reactions.js?v=6"></script>
+    <script src="js/05-sidebar-nav-and-chat.js?v=6"></script>
+    <script src="js/06-buddy-bubble-flip.js?v=6"></script>
+    <script src="js/07-guided-tour.js?v=6"></script>
+    <script src="js/08-certificate-effect-legacy.js?v=6"></script>
+    <script src="js/09-chat-panel.js?v=6"></script>
+    <script src="js/10-titles-links-chat-rules.js?v=6"></script>
+    <script src="js/11-owner-edit-blog-comments.js?v=6"></script>
+    <script src="js/12-resources-and-research.js?v=6"></script>
+    <script src="js/13-organizations-recommendations.js?v=6"></script>
+    <script src="js/14-certifications.js?v=6"></script>
+    <script src="js/35-project-looks.js?v=6"></script>
+    <script src="js/15-projects.js?v=6"></script>
+    <script src="js/16-smooth-scroll.js?v=6"></script>
+    <script src="js/17-github-activity.js?v=6"></script>
+    <script src="js/18-sounds.js?v=6"></script>
+    <script src="js/19-sidebar-extras.js?v=6"></script>
+    <script src="js/20-experience.js?v=6"></script>
+    <script src="js/21-starfield.js?v=6"></script>
+    <script src="js/22-about-orbit.js?v=6"></script>
+    <script src="js/23-about-more.js?v=6"></script>
+    <script src="js/24-contact.js?v=6"></script>
+    <script src="js/25-about-footer.js?v=6"></script>
+    <script src="js/26-home-globe.js?v=6"></script>
+    <script src="js/27-page-transition.js?v=6"></script>
+    <script src="js/28-ask.js?v=6"></script>
+    <script src="js/30-visitor-pass.js?v=6"></script>
+    <script src="js/31-site-settings.js?v=6"></script>
+    <script src="js/32-secret-door.js?v=6"></script>
+    <script src="js/34-wrapped.js?v=6"></script>
     <script>
       (function () {
         /* on Home, give the real intro a moment to draw the same picture, then fade; other pages fade right away */
@@ -856,6 +870,6 @@
       })();
     </script>
     <!-- phone and tablet styles: loaded last so they win over the other styles -->
-    <link rel="stylesheet" href="css/mobile.css?v=5" />
+    <link rel="stylesheet" href="css/mobile.css?v=6" />
   </body>
 </html>

@@ -434,7 +434,26 @@ document.head.append(
       st_.parentElement.before(quick);
       mark();
       field('group', 'Group (for example Personal projects)', 60);
-      field('tag', 'Label on the right (for example Web app)', 30);
+      field('tag', 'Label beside the name (for example Web app)', 30);
+      field('tech', 'Tools used, separated by commas', 120);
+      const look = PJLOOK.of(it);
+      const choose = (k, label, options) => {
+        const lab = mk('label', null, label),
+          i = mk('select');
+        for (const key in options) i.append(new Option(options[key], key));
+        i.value = look[k];
+        v[k] = i;
+        lab.append(i);
+        box.append(lab);
+      };
+      choose('device', 'Devices shown on the Projects page', PJLOOK.DEVICES);
+      choose('mark', 'Halftone icon', PJLOOK.MARKS);
+      const colour = field('color', 'Icon colour', 7);
+      colour.type = 'color';
+      colour.value = look.color;
+      field('honor', 'Badge beside the icon (empty = none)', 24).value = look.honor;
+      field('honorSub', 'Small line under the badge', 28).value = look.honorSub;
+      v.tech.value = look.tech;
       field('line', 'Short line on the home card (a few words)', 60);
       field('short', 'One short sentence for the list', 120);
       const bd = field('body', 'Write-up. You can paste your whole README here.', 14000, 14);
@@ -795,19 +814,25 @@ document.head.append(
       const box = mk('div', 'plist');
       items.forEach((p) => {
         const r = mk('div', 'prow' + (p._id ? ' mine' : ''));
-        if (safe(p.image)) {
-          const im = mk('img', 'pthumb');
-          im.src = p.image;
-          im.alt = '';
-          im.loading = 'lazy';
-          r.append(im);
-        } else r.append(mk('span', 'pthumb'));
+        const head = mk('div', 'phead');
+        head.append(PJLOOK.icon(p, safe(p.image)), PJLOOK.badge(p));
+        r.append(head);
         const m = mk('div', 'pmain');
         const name = mk('b', null, p.title);
         name.append(pill(p));
+        if (p.tag) name.append(mk('em', 'ptag', p.tag));
         m.append(name, mk('span', null, p.short || (p.text || '').split('\n')[0]));
-        r.append(m);
-        if (p.tag) r.append(mk('span', 'ptag', p.tag));
+        const tech = PJLOOK.of(p).tech;
+        if (tech) m.append(mk('small', 'ptech', tech.split(/\s*,\s*/).join('  \u00b7  ')));
+        if (https(p.live)) {
+          const a = mk('a', 'pvisit', 'Visit site \u2197');
+          a.href = p.live;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.onclick = (e) => e.stopPropagation(); /* the link opens the site, not the write-up */
+          m.append(a);
+        }
+        r.append(m, PJLOOK.devices(p, safe(p.full) || safe(p.image)));
         r.tabIndex = 0;
         /* Edit site: switch the Beta or Soon pill right in the list */
         if (owner && editing() && p._id && db) {
@@ -827,6 +852,18 @@ document.head.append(
             };
             q.append(b);
           });
+          /* choose the devices for this project; the row redraws after saving */
+          const pick = mk('select');
+          pick.setAttribute('aria-label', 'Devices shown for ' + p.title);
+          for (const k in PJLOOK.DEVICES) pick.append(new Option(PJLOOK.DEVICES[k], k));
+          pick.value = PJLOOK.of(p).device;
+          pick.onclick = pick.onkeydown = (e) => e.stopPropagation();
+          pick.onchange = () => {
+            saveFields(p, { device: pick.value }).catch(() => {
+              pick.replaceWith(mk('small', null, 'Not saved'));
+            });
+          };
+          q.append(pick);
           r.append(q);
         }
         r.onclick = () => detail(p);

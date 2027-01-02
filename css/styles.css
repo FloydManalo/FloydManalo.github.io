@@ -1,11 +1,11 @@
 /* Floyd Manalo portfolio: all styles, in the same order as the original page (order matters for the cascade). */
 :root {
-  --bg: #fffffc;
-  --ink: #101218;
-  --mute: #56607a;
-  --line: #e4e6ec;
+  --bg: #000;
+  --ink: #fffffc;
+  --mute: #a4adc4;
+  --line: #1f1f1f;
   --blue: #0059ff;
-  color-scheme: light;
+  color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -328,10 +328,10 @@ main {
   zoom: 0.9;
 }
 :root {
-  --bg: #fffffc;
-  --ink: #0f172a;
-  --role: #1e293b;
-  --body: #475569;
+  --bg: #000;
+  --ink: #fffffc;
+  --role: #e2e8f0;
+  --body: #a4adc4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
